@@ -25,6 +25,19 @@ describe('PaginationLink', () => {
     testForDefaultClass(PaginationLink, 'page-link');
   });
 
+  it('should map the link and its hidden label through the CSS module', () => {
+    const cssModule = {
+      'page-link': 'pageLink_local',
+      'visually-hidden': 'visuallyHidden_local',
+    };
+    render(<PaginationLink next cssModule={cssModule} />);
+
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveClass(
+      'pageLink_local',
+    );
+    expect(screen.getByText('Next')).toHaveClass('visuallyHidden_local');
+  });
+
   it('should render previous', () => {
     render(<PaginationLink previous />);
 
