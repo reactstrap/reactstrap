@@ -77,7 +77,10 @@ function PaginationLink(props) {
       <span aria-hidden="true" key="caret">
         {children || defaultCaret}
       </span>,
-      <span className="visually-hidden" key="ariaLabel">
+      <span
+        className={mapToCssModules('visually-hidden', cssModule)}
+        key="ariaLabel"
+      >
         {ariaLabel}
       </span>,
     ];
