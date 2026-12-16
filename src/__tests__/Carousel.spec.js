@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import user from '@testing-library/user-event';
 import { Carousel } from '..';
@@ -35,6 +35,79 @@ describe('Carousel', () => {
         />
       </CarouselItem>
     );
+  });
+
+  describe('keyboard navigation', () => {
+    const carousel = (props, children = slides) => (
+      <Carousel
+        activeIndex={0}
+        previous={jest.fn()}
+        next={jest.fn()}
+        {...props}
+      >
+        {children}
+      </Carousel>
+    );
+    const right = (target) =>
+      fireEvent.keyUp(target, { key: 'ArrowRight', keyCode: 39 });
+
+    it('only changes the carousel that received the arrow key', () => {
+      const firstNext = jest.fn();
+      const secondNext = jest.fn();
+      const secondPrevious = jest.fn();
+      render(
+        <>
+          <button type="button">Outside</button>
+          {carousel({ 'data-testid': 'first', next: firstNext }, [
+            <CarouselItem key="editable">
+              <input aria-label="Caption" />
+            </CarouselItem>,
+            ...slides,
+          ])}
+          {carousel({
+            'data-testid': 'second',
+            next: secondNext,
+            previous: secondPrevious,
+          })}
+        </>,
+      );
+
+      const first = screen.getByTestId('first');
+      right(first);
+      expect(firstNext).toHaveBeenCalledTimes(1);
+      expect(secondNext).not.toHaveBeenCalled();
+      expect(first).toHaveAttribute('tabindex', '0');
+
+      right(screen.getByRole('textbox', { name: 'Caption' }));
+      right(screen.getByRole('button', { name: 'Outside' }));
+      expect(firstNext).toHaveBeenCalledTimes(1);
+      expect(secondNext).not.toHaveBeenCalled();
+
+      fireEvent.keyUp(screen.getByTestId('second'), {
+        key: 'ArrowLeft',
+        keyCode: 37,
+      });
+      expect(secondPrevious).toHaveBeenCalledTimes(1);
+    });
+
+    it('honors keyboard opt-out and keeps caller keyboard and focus props', () => {
+      const next = jest.fn();
+      const onKeyUp = jest.fn();
+      const props = { 'data-testid': 'carousel', next, onKeyUp, tabIndex: -1 };
+      const { rerender } = render(carousel({ ...props, keyboard: false }));
+      const element = screen.getByTestId('carousel');
+
+      right(element);
+      expect(onKeyUp).toHaveBeenCalledTimes(1);
+      expect(next).not.toHaveBeenCalled();
+      expect(element).toHaveAttribute('tabindex', '-1');
+
+      onKeyUp.mockImplementation((event) => event.preventDefault());
+      rerender(carousel(props));
+      right(element);
+      expect(onKeyUp).toHaveBeenCalledTimes(2);
+      expect(next).not.toHaveBeenCalled();
+    });
   });
 
   describe('captions', () => {
