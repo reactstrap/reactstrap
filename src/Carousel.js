@@ -14,8 +14,9 @@ const propTypes = {
   next: PropTypes.func.isRequired,
   /** a function which should advance the carousel to the previous slide (via activeIndex) */
   previous: PropTypes.func.isRequired,
-  /** controls if the left and right arrow keys should control the carousel */
+  /** controls whether arrow keys navigate the carousel when focus is inside it */
   keyboard: PropTypes.bool,
+  onKeyUp: PropTypes.func,
   /** If set to "hover", pauses the cycling of the carousel on mouseenter and resumes the cycling of the carousel on
    * mouseleave. If set to false, hovering over the carousel won't pause it.
    */
@@ -80,9 +81,6 @@ class Carousel extends React.Component {
     if (this.props.ride === 'carousel') {
       this.setInterval();
     }
-
-    // TODO: move this to the specific carousel like bootstrap. Currently it will trigger ALL carousels on the page.
-    document.addEventListener('keyup', this.handleKeyPress);
   }
 
   static getDerivedStateFromProps(nextProps, prevState) {
@@ -118,16 +116,28 @@ class Carousel extends React.Component {
 
   componentWillUnmount() {
     this.clearInterval();
-    document.removeEventListener('keyup', this.handleKeyPress);
   }
 
   handleKeyPress(evt) {
-    if (this.props.keyboard) {
-      if (evt.keyCode === 37) {
-        this.props.previous();
-      } else if (evt.keyCode === 39) {
-        this.props.next();
-      }
+    const { keyboard, next, previous, onKeyUp } = this.props;
+    onKeyUp?.(evt);
+
+    const { target, key, keyCode, defaultPrevented } = evt;
+    if (
+      !keyboard ||
+      defaultPrevented ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) ||
+      target.isContentEditable
+    ) {
+      return;
+    }
+
+    if (key === 'ArrowLeft' || keyCode === 37) {
+      evt.preventDefault();
+      previous();
+    } else if (key === 'ArrowRight' || keyCode === 39) {
+      evt.preventDefault();
+      next();
     }
   }
 
@@ -218,7 +228,10 @@ class Carousel extends React.Component {
 
   render() {
     const { cssModule, slide, className, dark, fade } = this.props;
-    const attributes = omit(this.props, propsToOmit);
+    const attributes = {
+      ...omit(this.props, propsToOmit),
+      onKeyUp: this.handleKeyPress,
+    };
     const outerClasses = mapToCssModules(
       classNames(
         className,
@@ -245,6 +258,9 @@ class Carousel extends React.Component {
 
     // Rendering only slides
     if (slidesOnly) {
+      if (this.props.keyboard && attributes.tabIndex === undefined) {
+        attributes.tabIndex = 0;
+      }
       return (
         <div
           {...attributes}
