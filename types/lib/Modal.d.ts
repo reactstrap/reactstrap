@@ -33,6 +33,7 @@ export interface ModalProps extends React.HTMLAttributes<HTMLElement> {
   container?: string | HTMLElement | React.RefObject<HTMLElement>;
   innerRef?: React.Ref<HTMLElement>;
   trapFocus?: boolean;
+  customFocusableSelectors?: string[];
 }
 
 declare class Modal extends React.Component<ModalProps> {}
