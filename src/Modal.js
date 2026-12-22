@@ -37,6 +37,8 @@ const propTypes = {
   className: PropTypes.string,
   container: targetPropType,
   cssModule: PropTypes.object,
+  /** Additional CSS selectors for focusable elements, e.g. ['custom-action:not([disabled])'] */
+  customFocusableSelectors: PropTypes.arrayOf(PropTypes.string),
   external: PropTypes.node,
   /** Enable/Disable animation */
   fade: PropTypes.bool,
@@ -303,7 +305,11 @@ class Modal extends React.Component {
   }
 
   getFocusableChildren() {
-    return this._element.querySelectorAll(focusableElements.join(', '));
+    const { customFocusableSelectors } = this.props;
+    const selectors = customFocusableSelectors
+      ? focusableElements.concat(customFocusableSelectors)
+      : focusableElements;
+    return this._element.querySelectorAll(selectors.join(', '));
   }
 
   getFocusedChild() {

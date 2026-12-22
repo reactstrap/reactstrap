@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import user from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { Modal, ModalBody, ModalHeader, ModalFooter, Button } from '..';
@@ -1009,6 +1009,27 @@ describe('Modal', () => {
 
     jest.runAllTimers();
     expect(screen.getByText(/focused/i)).not.toHaveFocus();
+  });
+
+  it('wraps focus to a custom element before the first button', () => {
+    render(
+      <Modal
+        isOpen
+        customFocusableSelectors={['custom-action:not([disabled])']}
+      >
+        <custom-action disabled />
+        <custom-action data-testid="action" />
+        <button type="button">Last</button>
+      </Modal>,
+    );
+
+    const action = screen.getByTestId('action');
+    const focus = jest.spyOn(action, 'focus');
+    const last = screen.getByText('Last');
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab', keyCode: 9 });
+
+    expect(focus).toHaveBeenCalledTimes(1);
   });
 
   it('should attach/detach trapFocus for dialogs', () => {

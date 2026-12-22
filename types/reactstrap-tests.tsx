@@ -2636,6 +2636,7 @@ class ModalExample72 extends React.Component<any, any> {
           toggle={this.toggle}
           className={this.props.className}
           container="#test"
+          customFocusableSelectors={['custom-action']}
         >
           <ModalHeader toggle={this.toggle}>Modal title</ModalHeader>
           <ModalBody>
