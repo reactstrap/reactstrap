@@ -7,6 +7,8 @@ export interface ModalHeaderProps extends React.HTMLAttributes<HTMLElement> {
   cssModule?: CSSModule;
   wrapTag?: React.ElementType;
   toggle?: React.MouseEventHandler<any>;
+  close?: React.ReactNode;
+  closeAriaLabel?: string;
 }
 
 declare class ModalHeader extends React.Component<ModalHeaderProps> {}
